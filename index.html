@@ -82,7 +82,11 @@ section[id],header[id]{scroll-margin-top:70px}
 .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;color:var(--blue2);text-transform:uppercase;display:flex;align-items:center;gap:9px}
 .center .eyebrow{justify-content:center}
 .eyebrow .pip{width:6px;height:6px;border-radius:50%;background:var(--blue)}
-h1.hero{font-size:clamp(46px,7vw,72px);line-height:1.06;letter-spacing:-.05em;font-weight:600}
+h1.hero{position:relative;font-size:clamp(46px,7vw,72px);line-height:1.06;letter-spacing:-.05em;font-weight:600}
+.hero-text{display:block}
+#heroCanvas{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
+.dot-ok #heroCanvas{display:block}
+.dot-ok .hero-text{visibility:hidden}
 h2.sec{font-size:clamp(32px,4.4vw,46px);line-height:1.14;letter-spacing:-.045em;font-weight:600}
 .lead{font-size:clamp(17px,2vw,21px);line-height:1.5;color:var(--muted);max-width:840px;margin:26px auto 0;letter-spacing:-.012em}
 .cap{font-size:12.5px;line-height:1.5;color:var(--faint)}
@@ -298,7 +302,7 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
 <header class="tile center grid-bg" id="top">
   <div class="wrap">
     <p class="eyebrow rv center"><span class="pip"></span>Operations toolkit / 06 tools</p>
-    <h1 class="hero rv" id="heroTitle" data-line1="你要的不是工具，" data-line2="是把活干完。">你要的不是工具，<br>是把活干完。</h1>
+    <h1 class="hero rv" id="heroTitle" data-line1="你要的不是工具，" data-line2="是把活干完。"><span class="hero-text">你要的不是工具，<br>是把活干完。</span><canvas id="heroCanvas" aria-hidden="true"></canvas></h1>
     <p class="lead rv">找客户、清欠费、管设施、管车场、抓报表、洗数据。六件工具从真实台账里长出来：表怎么归集、账怎么对平、结果怎么复核，都按你熟悉的流程走一遍。</p>
     <div class="btns rv"><a class="btn btn-blue" href="#tools">挑一件工具 <span class="arw" aria-hidden="true">→</span></a></div>
   </div>
@@ -499,17 +503,98 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
   document.documentElement.classList.add('js');
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-  var h=document.getElementById('heroTitle');
-  if(h){
-    var lines=[h.getAttribute('data-line1'),h.getAttribute('data-line2')],n=0,html='';
-    lines.forEach(function(line,li){
-      var s='';
-      [].forEach.call(line,function(c){
-        s+='<span class="ch" style="animation-delay:'+(reduce?0:(n*.075+li*.12))+'s">'+c+'</span>';n++;
-      });
-      html+='<div'+(li?' style="margin-top:4px"':'')+'>'+s+'</div>';
-    });
-    h.innerHTML=html;
+  // 首屏标题点阵：与底部同款交互，鼠标靠近推开、离开归位
+  var heroCv=document.getElementById('heroCanvas');
+  if(heroCv&&heroCv.getContext){
+    var hctx=heroCv.getContext('2d');
+    var hW=0,hH=0,hDots=[],hDpr=1,hRaf=0,hMx=-9999,hMy=-9999;
+    var HR=70,HCHASE=.18,HRETURN=.08;
+    function hSize(){
+      var rect=heroCv.getBoundingClientRect();
+      hW=rect.width;hH=rect.height;
+      if(!hW||!hH)return;
+      hDpr=Math.min(window.devicePixelRatio||1,2);
+      heroCv.width=Math.round(hW*hDpr);heroCv.height=Math.round(hH*hDpr);
+      hctx.setTransform(hDpr,0,0,hDpr,0,0);
+      var off=document.createElement('canvas'),ow=Math.round(hW),oh=Math.round(hH);
+      off.width=ow;off.height=oh;
+      var o=off.getContext('2d');
+      var cs=getComputedStyle(document.getElementById('heroTitle'));
+      var fs=parseFloat(cs.fontSize)||56;
+      o.font=cs.fontWeight+' '+fs+'px '+cs.fontFamily;
+      o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';
+      var lines=[document.getElementById('heroTitle').getAttribute('data-line1'),document.getElementById('heroTitle').getAttribute('data-line2')];
+      var lh=fs*1.06,y0=oh/2-lh/2;
+      o.fillText(lines[0],ow/2,y0);o.fillText(lines[1],ow/2,y0+lh);
+      var px=o.getImageData(0,0,ow,oh).data;
+      var gap=ow<520?2:3;
+      hDots=[];
+      for(var y=0;y<oh;y+=gap)for(var x=0;x<ow;x+=gap){
+        if(px[(y*ow+x)*4+3]>100){
+          var hn=Math.sin(x*12.9898+y*78.233)*43758.5453;hn-=Math.floor(hn);
+          hDots.push({ox:x,oy:y,x:x,y:y,blue:hn<.045});
+        }
+      }
+    }
+    function hPaint(){
+      hctx.clearRect(0,0,hW,hH);
+      var ps=hW<520?1.45:2;
+      hctx.fillStyle='rgba(17,19,23,.9)';
+      for(var i=0;i<hDots.length;i++){
+        var d=hDots[i];
+        if(!d.blue)hctx.fillRect(d.x,d.y,ps,ps);
+      }
+      hctx.fillStyle='#5e6ad2';
+      for(var j=0;j<hDots.length;j++){
+        var b=hDots[j];
+        if(b.blue){hctx.beginPath();hctx.arc(b.x+ps/2,b.y+ps/2,ps*.85,0,6.28);hctx.fill();}
+      }
+    }
+    function hStep(){
+      var moving=false;
+      for(var i=0;i<hDots.length;i++){
+        var d=hDots[i],tx=d.ox,ty=d.oy;
+        var dx=d.ox-hMx,dy=d.oy-hMy,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<HR&&dist>0.01){
+          var push=(HR-dist)/HR*HR*.85;
+          tx=d.ox+dx/dist*push;ty=d.oy+dy/dist*push;
+        }
+        var k=(tx===d.ox&&ty===d.oy)?HRETURN:HCHASE;
+        d.x+=(tx-d.x)*k;d.y+=(ty-d.y)*k;
+        if(Math.abs(d.x-tx)>.1||Math.abs(d.y-ty)>.1)moving=true;
+      }
+      hPaint();
+      return moving;
+    }
+    function hLoop(){
+      if(!hVisible)return;
+      var moving=hStep();
+      if(!moving&&hMx<-1000){hRaf=0;return;}
+      hRaf=requestAnimationFrame(hLoop);
+    }
+    function hWake(){
+      if(reduce)return;
+      if(!hRaf&&hVisible)hRaf=requestAnimationFrame(hLoop);
+    }
+    document.documentElement.classList.add('dot-ok');
+    hSize();hPaint();
+    hVisible=true;hWake();
+    heroCv.addEventListener('mousemove',function(e){
+      var r=heroCv.getBoundingClientRect();
+      hMx=e.clientX-r.left;hMy=e.clientY-r.top;hWake();
+    },{passive:true});
+    heroCv.addEventListener('mouseleave',function(){
+      hMx=-9999;hMy=-9999;hWake();
+    },{passive:true});
+    heroCv.addEventListener('touchmove',function(e){
+      var t=e.touches[0];if(!t)return;
+      var r=heroCv.getBoundingClientRect();
+      hMx=t.clientX-r.left;hMy=t.clientY-r.top;hWake();
+    },{passive:true});
+    var hrt;
+    window.addEventListener('resize',function(){
+      clearTimeout(hrt);hrt=setTimeout(function(){hSize();hPaint();},160);
+    },{passive:true});
   }
 
   var io=new IntersectionObserver(function(es){es.forEach(function(e){

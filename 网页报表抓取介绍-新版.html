@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/dot-title.css">
 <title>网页报表抓取 — 报表采集、对账与汇总自动化</title>
 <meta name="description" content="网页端报表按配置自动抓取、校验、汇总，导出客户清单。数据不全一律不交付。">
 <meta name="theme-color" content="#f5f5f7">
@@ -314,5 +315,6 @@ section[id]{scroll-margin-top:60px}
   document.querySelectorAll('[data-info]').forEach(function(el){el.addEventListener('mouseenter',function(e){show(el,e.clientX,e.clientY)});el.addEventListener('mousemove',function(e){at(e.clientX,e.clientY)});el.addEventListener('mouseleave',function(){tip.classList.remove('on')})});
 })();
 </script>
+<script src="assets/dot-title.js"></script>
 </body>
 </html>

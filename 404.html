@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>页面走丢了 · 正在回到首页</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#0b0d11;color:#f2f4f8;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;padding:24px}
+.box{max-width:520px}
+h1{font-size:42px;letter-spacing:-.03em;margin:0 0 14px}
+p{color:#a6adba;line-height:1.6;font-size:16px}
+a{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:999px;background:#4f5bc4;color:#fff;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>走错门了</h1>
+<p>这个地址不存在，马上带你回首页。</p>
+<a href="index.html">没跳？点这里回首页</a>
+</div>
+<script>
+(function(){
+  var p=decodeURIComponent(location.pathname||'');
+  if(p.indexOf('技行')>-1){location.replace('设施运维工作台介绍-新版.html'+(location.search||''));}
+  else{location.replace('index.html'+(location.search||''));}
+})();
+</script>
+</body>
+</html>

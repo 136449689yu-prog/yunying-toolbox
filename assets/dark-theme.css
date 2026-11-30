@@ -15,3 +15,7 @@ body .team{background:#0a0c10}
 body .btn.pri,body .step.feat .badge{background:#4f5bc4;color:#fff}
 body .btn.pri:hover{background:#5e6ad2}
 body .dpanel .bar-row:hover,body .bar-row.hot{background:var(--blue-soft)}
+/* 卡片跟随鼠标：与首页工具卡同一手感 */
+body .card,body .step{transition:transform .25s ease,border-color .25s ease,background .25s ease,opacity .25s ease}
+body .card:hover,body .step:hover{transform:translateY(-4px);border-color:rgba(140,153,255,.55);background:#1b2029}
+body .grid3:has(.card:hover) .card:not(:hover),body .steps:has(.step:hover) .step:not(:hover){opacity:.45}

@@ -1,0 +1,9 @@
+/* 点阵标题：无 JS 时原文字照常显示；JS 可用时文字透明、画布接管 */
+.dt-title{position:relative}
+.dt-title .dt-text{display:block}
+.dt-ok .dt-title .dt-text{color:transparent!important;-webkit-text-fill-color:transparent;user-select:none}
+.dt-canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none}
+.dt-ok .dt-title.dt-ready .dt-canvas{display:block}
+@media(prefers-reduced-motion:reduce){
+  .dt-ok .dt-title .dt-text{color:transparent!important;-webkit-text-fill-color:transparent}
+}

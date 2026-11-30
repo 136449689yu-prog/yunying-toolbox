@@ -145,11 +145,21 @@
     inst.title.addEventListener('mouseleave',function(){
       inst.mx=-9999;inst.my=-9999;wake(inst);
     },{passive:true});
+    inst.title.addEventListener('pointermove',function(e){
+      if(e.pointerType==='touch')return;
+      var r=inst.title.getBoundingClientRect();
+      inst.mx=e.clientX-r.left;inst.my=e.clientY-r.top;wake(inst);
+    },{passive:true});
+    var tsx=0,tsy=0;
+    inst.title.addEventListener('touchstart',function(e){
+      var t=e.touches[0];if(!t)return;tsx=t.clientX;tsy=t.clientY;
+    },{passive:true});
     inst.title.addEventListener('touchmove',function(e){
       var t=e.touches[0];if(!t)return;
+      if(Math.abs(t.clientX-tsx)>Math.abs(t.clientY-tsy)&&e.cancelable)e.preventDefault();
       var r=inst.title.getBoundingClientRect();
       inst.mx=t.clientX-r.left;inst.my=t.clientY-r.top;wake(inst);
-    },{passive:true});
+    },{passive:false});
     inst.title.addEventListener('touchend',function(){
       inst.mx=-9999;inst.my=-9999;wake(inst);
     },{passive:true});

@@ -172,7 +172,17 @@ h2.sec{font-size:clamp(32px,4.4vw,46px);line-height:1.14;letter-spacing:-.045em;
 .stage-shot iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 .stage-shot iframe.swap{animation:shotIn .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes shotIn{from{opacity:.35;transform:scale(1.005)}to{opacity:1;transform:none}}
-@media(max-width:820px){.stage-shot{height:520px}}
+/* 手机端：完整界面图 + 醒目的打开按钮，不用硬塞桌面表格 */
+.stage-still{display:none}
+.stage-still img{width:100%;height:auto;display:block}
+.stage-still .still-note{line-height:1.5;font-size:12.5px;color:var(--muted);padding:12px 16px 0;background:#fff}
+.stage-still .still-open{display:block;margin:12px 16px 16px;padding:13px 16px;border-radius:8px;background:var(--blue);color:#fff;font-size:14px;font-weight:500;text-align:center}
+.stage-still .still-open:hover{background:var(--blue2);text-decoration:none}
+@media(max-width:820px){
+  .stage-shot{height:auto}
+  .stage-shot iframe{display:none}
+  .stage-still{display:block}
+}
 .stage-foot{padding:20px 24px 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .stage-foot h4{font-size:18px;font-weight:600;margin-bottom:5px;letter-spacing:-.03em}
 .stage-foot p{font-size:13px;color:var(--muted);line-height:1.5;max-width:660px}
@@ -212,10 +222,11 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
 .flegal{font-size:11.5px;line-height:1.6;color:rgba(255,255,255,.4);padding-top:20px}
 
 /* reveal */
-.rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.28,.11,.32,1),transform .7s cubic-bezier(.28,.11,.32,1)}
-.rv.in{opacity:1;transform:none}
+.rv{opacity:1}
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.28,.11,.32,1),transform .7s cubic-bezier(.28,.11,.32,1)}
+.js .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
-  .rv,.ch{opacity:1;transform:none;animation:none;transition:none}
+  .js .rv,.ch{opacity:1;transform:none;animation:none;transition:none}
   .tools-group.enter,.stage-shot img.swap{animation:none}
   html{scroll-behavior:auto}
 }
@@ -259,7 +270,7 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
 <header class="tile center grid-bg" id="top">
   <div class="wrap">
     <p class="eyebrow rv center"><span class="pip"></span>Operations toolkit / 06 tools</p>
-    <h1 class="hero rv" id="heroTitle" data-line1="你要的不是工具，" data-line2="是把活干完。"></h1>
+    <h1 class="hero rv" id="heroTitle" data-line1="你要的不是工具，" data-line2="是把活干完。">你要的不是工具，<br>是把活干完。</h1>
     <p class="lead rv">找客户、清欠费、管设施、管车场、抓报表、洗数据。六件工具从真实台账里长出来：表怎么归集、账怎么对平、结果怎么复核，都按你熟悉的流程走一遍。</p>
     <div class="btns rv"><a class="btn btn-blue" href="#tools">挑一件工具 <span class="arw" aria-hidden="true">→</span></a></div>
     <p class="rail-label rv">六件工具 / 点击直达</p>
@@ -357,10 +368,10 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
     </div>
 
     <div class="metrics rv" aria-label="六件工具概览">
-      <div class="metric" style="--c:#7c5cff"><div class="mk">TOOLSET / 工具总数</div><div class="numline"><span class="num" data-count="6">0</span><span class="nu">件</span></div><div class="unit">找客、清收、设施、停车、报表、清洗，各管一件事</div></div>
-      <div class="metric" style="--c:#2f7bff"><div class="mk">TEAM / 团队工作台</div><div class="numline"><span class="num" data-count="3">0</span><span class="nu">件</span></div><div class="unit">清收、设施、停车三张表，团队空间定时同步</div></div>
-      <div class="metric" style="--c:#25a96a"><div class="mk">CLEAN / 清洗流程</div><div class="numline"><span class="num" data-count="5">0</span><span class="nu">步</span></div><div class="unit">缺失、重复、异常、敏感列、出表，每一步都能复核</div></div>
-      <div class="metric" style="--c:#d99a1c"><div class="mk">PARKING / 趋势跨度</div><div class="numline"><span class="num" data-count="14">0</span><span class="nu">天</span></div><div class="unit">停车工作台的每日收入趋势，界面示例数据</div></div>
+      <div class="metric" style="--c:#7c5cff"><div class="mk">TOOLSET / 工具总数</div><div class="numline"><span class="num" data-count="6">6</span><span class="nu">件</span></div><div class="unit">找客、清收、设施、停车、报表、清洗，各管一件事</div></div>
+      <div class="metric" style="--c:#2f7bff"><div class="mk">TEAM / 团队工作台</div><div class="numline"><span class="num" data-count="3">3</span><span class="nu">件</span></div><div class="unit">清收、设施、停车三张表，团队空间定时同步</div></div>
+      <div class="metric" style="--c:#25a96a"><div class="mk">CLEAN / 清洗流程</div><div class="numline"><span class="num" data-count="5">5</span><span class="nu">步</span></div><div class="unit">缺失、重复、异常、敏感列、出表，每一步都能复核</div></div>
+      <div class="metric" style="--c:#d99a1c"><div class="mk">PARKING / 趋势跨度</div><div class="numline"><span class="num" data-count="14">14</span><span class="nu">天</span></div><div class="unit">停车工作台的每日收入趋势，界面示例数据</div></div>
     </div>
   </div>
 </section>
@@ -370,10 +381,17 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
   <div class="wrap wide">
     <p class="eyebrow rv center"><span class="pip"></span>Live UI / 真实界面</p>
     <h2 class="sec rv center">不是概念图。<br>是能直接上手操作的软件。</h2>
-    <p class="lead rv" style="margin-top:18px">下面就是软件本体，不是截图。左侧菜单、按钮、表格都能点，和数字带里的数据是同一套。</p>
+    <p class="lead rv" style="margin-top:18px">下面就是软件本体，不是概念图。电脑上菜单、按钮、表格都能直接点，和数字带里的数据是同一套。</p>
     <div class="stage rv" id="stage">
       <div class="stage-bar" aria-hidden="true"><i></i><i></i><i></i><span id="stageBar">清收工作台 · 优先级清单</span></div>
-      <div class="stage-shot"><iframe id="stageFrame" src="assets/realapp/index.html" title="清收工作台 · 可操作界面" loading="lazy" scrolling="yes"></iframe></div>
+      <div class="stage-shot">
+        <iframe id="stageFrame" src="assets/realapp/index.html" title="清收工作台 · 可操作界面" loading="lazy" scrolling="yes"></iframe>
+        <div class="stage-still">
+          <img id="stageStill" src="assets/realapp/hero-shot.png" alt="清收工作台 · 优先级清单界面预览">
+          <p class="still-note">这是完整界面预览。手机上点下面按钮，在新窗口操作全部功能。</p>
+          <a id="stageStillOpen" class="still-open" href="assets/realapp/index.html" target="_blank" rel="noopener">在新窗口打开完整界面 ↗</a>
+        </div>
+      </div>
       <div class="stage-foot">
         <div><h4 id="stageTitle">清收工作台</h4><p id="stageDesc">24 商户、32 债项归集成一张表。点左侧「优先级清单 / 催缴函 / 月度进展」，可以直接操作。</p></div>
         <div class="stage-acts"><a id="stageOpen" href="assets/realapp/index.html" target="_blank" rel="noopener">新窗口打开 ↗</a><a id="stageLink" href="清收工作台介绍-新版.html">看完整介绍 →</a></div>
@@ -446,6 +464,7 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
 
 <script>
 (function(){
+  document.documentElement.classList.add('js');
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   var h=document.getElementById('heroTitle');
@@ -479,7 +498,7 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
     }
     requestAnimationFrame(step);nio.unobserve(el);
   });},{threshold:.6});
-  [].slice.call(document.querySelectorAll('.num[data-count]')).forEach(function(el){nio.observe(el);});
+  [].slice.call(document.querySelectorAll('.num[data-count]')).forEach(function(el){el.textContent='0';nio.observe(el);});
 
   var tabs=[].slice.call(document.querySelectorAll('.seg button')),groups=[].slice.call(document.querySelectorAll('.tools-group'));
   tabs.forEach(function(tab){tab.addEventListener('click',function(){
@@ -493,14 +512,14 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
   });});
 
   var data=[
-    {bar:'清收工作台 · 优先级清单',url:'assets/realapp/index.html',title:'清收工作台',desc:'24 商户、32 债项归集成一张表。点左侧「优先级清单 / 催缴函 / 月度进展」，可以直接操作。',href:'清收工作台介绍-新版.html'},
-    {bar:'停车运维工作台 · 运营概览',url:'assets/parkingapp/index.html',title:'停车运维工作台',desc:'今日收入、设备在线率与 14 天趋势。切到日 / 月视图，点开报修待办就能处理。',href:'停车运维工作台介绍-新版.html'},
-    {bar:'设施运维工作台 · 总览',url:'assets/facilityapp/index.html',title:'设施运维工作台',desc:'设备状态、工单量、合同履约一处看。点设备进详情，超期合同会主动标记。',href:'设施运维工作台介绍-新版.html'},
-    {bar:'寻客 · 今日发现',url:'assets/xunkeapp/index.html',title:'寻客',desc:'翻评论找客户，A / B / C 三档自动分好。点开客户卡看来源和首触话术。',href:'寻客介绍-新版.html'},
-    {bar:'网页报表抓取 · 任务配置',url:'assets/scraperapp/index.html',title:'网页报表抓取',desc:'按配置抓取后台报表，逐列对账、同名合并。在框里切换抓取结果与对账校验。',href:'网页报表抓取介绍-新版.html'},
-    {bar:'数据清洗工作台 · 五步流程',url:'数据清洗工作台.html',title:'数据清洗工作台',desc:'缺失、重复、异常、敏感列逐项排查。勾选规则、授权执行，干净表与对照明细一起出。',href:'通用数据清洗台介绍-新版.html'}
+    {bar:'清收工作台 · 优先级清单',url:'assets/realapp/index.html',still:'assets/realapp/hero-shot.png',title:'清收工作台',desc:'24 商户、32 债项归集成一张表。点左侧「优先级清单 / 催缴函 / 月度进展」，可以直接操作。',href:'清收工作台介绍-新版.html'},
+    {bar:'停车运维工作台 · 运营概览',url:'assets/parkingapp/index.html',still:'assets/parkingapp/hero-shot.png',title:'停车运维工作台',desc:'今日收入、设备在线率与 14 天趋势。切到日 / 月视图，点开报修待办就能处理。',href:'停车运维工作台介绍-新版.html'},
+    {bar:'设施运维工作台 · 总览',url:'assets/facilityapp/index.html',still:'assets/facilityapp/hero-shot.png',title:'设施运维工作台',desc:'设备状态、工单量、合同履约一处看。点设备进详情，超期合同会主动标记。',href:'设施运维工作台介绍-新版.html'},
+    {bar:'寻客 · 今日发现',url:'assets/xunkeapp/index.html',still:'assets/xunkeapp-hero.png',title:'寻客',desc:'翻评论找客户，A / B / C 三档自动分好。点开客户卡看来源和首触话术。',href:'寻客介绍-新版.html'},
+    {bar:'网页报表抓取 · 任务配置',url:'assets/scraperapp/index.html',still:'assets/scraperapp/hero-shot.png',title:'网页报表抓取',desc:'按配置抓取后台报表，逐列对账、同名合并。在框里切换抓取结果与对账校验。',href:'网页报表抓取介绍-新版.html'},
+    {bar:'数据清洗工作台 · 五步流程',url:'数据清洗工作台.html',still:'assets/generic-clean-ui.png',title:'数据清洗工作台',desc:'缺失、重复、异常、敏感列逐项排查。勾选规则、授权执行，干净表与对照明细一起出。',href:'通用数据清洗台介绍-新版.html'}
   ];
-  var st=[].slice.call(document.querySelectorAll('.stage-tab')),frame=document.getElementById('stageFrame');
+  var st=[].slice.call(document.querySelectorAll('.stage-tab')),frame=document.getElementById('stageFrame'),still=document.getElementById('stageStill'),stillOpen=document.getElementById('stageStillOpen');
   st.forEach(function(btn){btn.addEventListener('click',function(){
     var d=data[parseInt(btn.getAttribute('data-i'),10)];
     if(frame.getAttribute('src')===d.url)return;
@@ -510,6 +529,8 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
     document.getElementById('stageDesc').textContent=d.desc;
     document.getElementById('stageLink').setAttribute('href',d.href);
     document.getElementById('stageOpen').setAttribute('href',d.url);
+    still.setAttribute('src',d.still);still.alt=d.title+' · 界面预览';
+    stillOpen.setAttribute('href',d.url);
     frame.setAttribute('src',d.url);frame.title=d.title+' · 可操作界面';
     frame.classList.remove('swap');void frame.offsetWidth;if(!reduce)frame.classList.add('swap');
   });});

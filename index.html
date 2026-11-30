@@ -189,7 +189,7 @@ h2.sec{font-size:clamp(32px,4.4vw,46px);line-height:1.14;letter-spacing:-.045em;
 .stage-foot p{font-size:13px;color:var(--muted);line-height:1.5;max-width:660px}
 .stage-acts{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .stage-foot a{font-family:var(--mono);font-size:12px;font-weight:600;white-space:nowrap;color:var(--blue2)}
-.stage-tabs{display:flex;gap:6px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.stage-tabs{display:flex;gap:6px;justify-content:center;margin:0 0 14px;flex-wrap:wrap;scroll-margin-top:76px}
 .stage-tab{font-family:var(--mono);font-size:12px;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid var(--line2);background:var(--deep2);color:var(--faint);cursor:pointer;transition:all .2s ease}
 .stage-tab:hover{border-color:var(--blue2);color:var(--ink)}
 .stage-tab[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -405,6 +405,14 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
     <p class="eyebrow rv center"><span class="pip"></span>Live UI / 真实界面</p>
     <h2 class="sec rv center">不是截图。<br>菜单、按钮、表格，都能点。</h2>
     <p class="lead rv" style="margin-top:18px">六件工具挨个切，点开就能试。</p>
+    <div class="stage-tabs rv" role="tablist" aria-label="切换真实软件">
+      <button class="stage-tab" role="tab" aria-selected="true" data-i="0">01 清收</button>
+      <button class="stage-tab" role="tab" aria-selected="false" data-i="1">02 停车</button>
+      <button class="stage-tab" role="tab" aria-selected="false" data-i="2">03 设施</button>
+      <button class="stage-tab" role="tab" aria-selected="false" data-i="3">04 寻客</button>
+      <button class="stage-tab" role="tab" aria-selected="false" data-i="4">05 报表</button>
+      <button class="stage-tab" role="tab" aria-selected="false" data-i="5">06 清洗</button>
+    </div>
     <div class="stage rv" id="stage">
       <div class="stage-bar" aria-hidden="true"><i></i><i></i><i></i><span id="stageBar">清收工作台 · 优先级清单</span></div>
       <div class="stage-shot">
@@ -419,14 +427,6 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
         <div><h4 id="stageTitle">清收工作台</h4><p id="stageDesc">24 商户、32 债项归集成一张表。点左侧「优先级清单 / 催缴函 / 月度进展」，可以直接操作。</p><p class="fine" style="margin-top:8px">界面数字为示例数据，仅供展示工具形态。</p></div>
         <div class="stage-acts"><a id="stageOpen" href="assets/realapp/index.html" target="_blank" rel="noopener">新窗口打开 ↗</a><a id="stageLink" href="清收工作台介绍-新版.html">看完整介绍 →</a></div>
       </div>
-    </div>
-    <div class="stage-tabs rv" role="tablist" aria-label="切换真实软件">
-      <button class="stage-tab" role="tab" aria-selected="true" data-i="0">01 清收</button>
-      <button class="stage-tab" role="tab" aria-selected="false" data-i="1">02 停车</button>
-      <button class="stage-tab" role="tab" aria-selected="false" data-i="2">03 设施</button>
-      <button class="stage-tab" role="tab" aria-selected="false" data-i="3">04 寻客</button>
-      <button class="stage-tab" role="tab" aria-selected="false" data-i="4">05 报表</button>
-      <button class="stage-tab" role="tab" aria-selected="false" data-i="5">06 清洗</button>
     </div>
     <p class="cap show-note rv">界面数字为软件内示例数据，仅用于展示工具形态。</p>
   </div>
@@ -640,10 +640,12 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
     {bar:'网页报表抓取 · 任务配置',url:'assets/scraperapp/index.html',still:'assets/scraperapp/hero-shot.png',title:'网页报表抓取',desc:'按配置抓取后台报表，逐列对账、同名合并。在框里切换抓取结果与对账校验。',href:'网页报表抓取介绍-新版.html'},
     {bar:'数据清洗工作台 · 五步流程',url:'数据清洗工作台.html',still:'assets/generic-clean-ui.png',title:'数据清洗工作台',desc:'缺失、重复、异常、敏感列逐项排查。勾选规则、授权执行，干净表与对照明细一起出。',href:'通用数据清洗台介绍-新版.html'}
   ];
-  var st=[].slice.call(document.querySelectorAll('.stage-tab')),frame=document.getElementById('stageFrame'),still=document.getElementById('stageStill'),stillOpen=document.getElementById('stageStillOpen');
+  var st=[].slice.call(document.querySelectorAll('.stage-tab')),frame=document.getElementById('stageFrame'),still=document.getElementById('stageStill'),stillOpen=document.getElementById('stageStillOpen'),curStage=0;
   st.forEach(function(btn){btn.addEventListener('click',function(){
-    var d=data[parseInt(btn.getAttribute('data-i'),10)];
-    if(frame.getAttribute('src')===d.url)return;
+    var i=parseInt(btn.getAttribute('data-i'),10);
+    if(i===curStage)return;
+    curStage=i;
+    var d=data[i];
     st.forEach(function(t){t.setAttribute('aria-selected',String(t===btn));});
     document.getElementById('stageBar').textContent=d.bar;
     document.getElementById('stageTitle').textContent=d.title;
@@ -652,8 +654,11 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
     document.getElementById('stageOpen').setAttribute('href',d.url);
     still.setAttribute('src',d.still);still.alt=d.title+' · 界面预览';
     stillOpen.setAttribute('href',d.url);
-    frame.setAttribute('src',d.url);frame.title=d.title+' · 可操作界面';
+    frame.setAttribute('src',d.url+(d.url.indexOf('?')>-1?'&':'?')+'_t='+Date.now());
+    frame.title=d.title+' · 可操作界面';
     frame.classList.remove('swap');void frame.offsetWidth;if(!reduce)frame.classList.add('swap');
+    var tablist=st.length?st[0].parentNode:null;
+    if(tablist&&tablist.scrollIntoView)tablist.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
   });});
 
   var btn=document.querySelector('.menu-btn'),links=document.querySelector('.gnav-links');

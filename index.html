@@ -593,12 +593,13 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
   }
   window.addEventListener('scroll',progress,{passive:true});progress();
 
-  // 点阵字：采样文字像素成灰点，叠少量漂浮蓝点
+  // 点阵字：采样文字像素成点，鼠标靠近时推开、离开后归位
   var dotCv=document.getElementById('dotCanvas');
   if(dotCv&&dotCv.getContext){
     var dctx=dotCv.getContext('2d');
-    var W=0,H=0,dots=[],floaters=[],dpr=1,raf=0,visible=false,last=0;
+    var W=0,H=0,dots=[],dpr=1,raf=0,visible=false,mx=-9999,my=-9999,settled=true;
     var WORD='把活干完';
+    var RADIUS=95,CHASE=.16,RETURN=.07;
     function sizeDots(){
       W=dotCv.clientWidth;H=dotCv.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);
       dotCv.width=Math.round(W*dpr);dotCv.height=Math.round(H*dpr);
@@ -618,50 +619,74 @@ footer{background:var(--nav);padding:64px 24px 40px;color:rgba(255,255,255,.55)}
       var gap=ow<520?5:6;
       dots=[];
       for(var y=0;y<oh;y+=gap)for(var x=0;x<ow;x+=gap){
-        if(px[(y*ow+x)*4+3]>100)dots.push({x:x,y:y});
-      }
-      floaters=[];
-      for(var i=0;i<dots.length;i+=19){
-        var d=dots[i];
-        floaters.push({x:d.x,y:d.y,ox:d.x,oy:d.y,ph:Math.random()*6.28,sp:.35+Math.random()*.5,amp:6+Math.random()*14});
+        if(px[(y*ow+x)*4+3]>100){
+          dots.push({ox:x,oy:y,x:x,y:y,blue:(x/gap+y/gap)%19===0});
+        }
       }
     }
-    function paint(t){
+    function paint(){
       dctx.clearRect(0,0,W,H);
       dctx.fillStyle='rgba(255,255,255,.34)';
       for(var i=0;i<dots.length;i++){
         var d=dots[i];
-        dctx.fillRect(d.x,d.y,1.7,1.7);
+        if(!d.blue)dctx.fillRect(d.x,d.y,1.7,1.7);
       }
       dctx.fillStyle='#7c8cff';
-      for(var j=0;j<floaters.length;j++){
-        var f=floaters[j];
-        var x=f.x,y=f.y;
-        if(!reduce){
-          x=f.ox+Math.cos(t*f.sp+f.ph)*f.amp;
-          y=f.oy+Math.sin(t*f.sp*.8+f.ph)*f.amp;
-        }
-        dctx.beginPath();dctx.arc(x,y,1.5,0,6.28);dctx.fill();
+      for(var j=0;j<dots.length;j++){
+        var b=dots[j];
+        if(b.blue){dctx.beginPath();dctx.arc(b.x,b.y,1.5,0,6.28);dctx.fill();}
       }
     }
-    function loop(ts){
+    function step(){
+      var moving=false;
+      for(var i=0;i<dots.length;i++){
+        var d=dots[i],tx=d.ox,ty=d.oy;
+        var dx=d.ox-mx,dy=d.oy-my,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<RADIUS&&dist>0.01){
+          var push=(RADIUS-dist)/RADIUS*RADIUS*.9;
+          tx=d.ox+dx/dist*push;ty=d.oy+dy/dist*push;
+        }
+        var k=(tx===d.ox&&ty===d.oy)?RETURN:CHASE;
+        d.x+=(tx-d.x)*k;d.y+=(ty-d.y)*k;
+        if(Math.abs(d.x-tx)>.1||Math.abs(d.y-ty)>.1)moving=true;
+      }
+      paint();
+      return moving;
+    }
+    function loop(){
       if(!visible)return;
-      if(ts-last>33){paint(ts/1000);last=ts;}
+      var moving=step();
+      if(!moving&&mx<-1000){settled=true;raf=0;return;}
       raf=requestAnimationFrame(loop);
     }
-    function start(){if(!raf&&visible&&!reduce)raf=requestAnimationFrame(loop);}
-    function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
-    sizeDots();paint(0);
+    function wake(){
+      if(reduce)return;
+      if(!raf&&visible){settled=false;raf=requestAnimationFrame(loop);}
+    }
+    dotCv.addEventListener('mousemove',function(e){
+      var r=dotCv.getBoundingClientRect();
+      mx=e.clientX-r.left;my=e.clientY-r.top;wake();
+    },{passive:true});
+    dotCv.addEventListener('mouseleave',function(){
+      mx=-9999;my=-9999;wake();
+    },{passive:true});
+    sizeDots();paint();
     if('IntersectionObserver' in window){
       var io=new IntersectionObserver(function(es){
         visible=es[0].isIntersecting;
-        if(visible)start();else stop();
+        if(visible)wake();else if(raf){cancelAnimationFrame(raf);raf=0;}
       },{rootMargin:'80px'});
       io.observe(dotCv);
-    }else{visible=true;start();}
+    }else{visible=true;}
+    // 手机没有鼠标：轻触也能推开
+    dotCv.addEventListener('touchmove',function(e){
+      var t=e.touches[0];if(!t)return;
+      var r=dotCv.getBoundingClientRect();
+      mx=t.clientX-r.left;my=t.clientY-r.top;wake();
+    },{passive:true});
     var rt;
     window.addEventListener('resize',function(){
-      clearTimeout(rt);rt=setTimeout(function(){sizeDots();paint(0);},160);
+      clearTimeout(rt);rt=setTimeout(function(){sizeDots();paint();},160);
     },{passive:true});
   }
 })();

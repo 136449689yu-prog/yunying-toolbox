@@ -1,0 +1,17 @@
+/* 六张介绍页深色主题：与首页同一套底色和亮紫，软件界面截图本身保持原样 */
+html:root{
+  --ink:#f2f4f8;--muted:#a6adba;--muted2:#8b93a3;
+  --bg:#0f1115;--card:#0b0d11;--hair:rgba(255,255,255,.11);
+  --blue:#8c99ff;--blue-d:#5e6ad2;--blue-soft:rgba(140,153,255,.14);
+  --blue-60:rgba(140,153,255,.6);--blue-28:rgba(140,153,255,.28);
+  --nav-bg:rgba(15,17,21,.86);--nav-ink:#f2f4f8;--nav-link:rgba(242,244,248,.64);
+  --dot:rgba(255,255,255,.18);--shadow:none;--pshadow:0 20px 60px rgba(0,0,0,.45);
+}
+body{background:var(--card);color:var(--ink)}
+body .preview,body .card,body .win-note,body .dpanel,body #tip{background:#161a21}
+body .pv-nav div.on{background:#202531;color:var(--blue)}
+body .preview-bar i,body .preview-bar i:nth-child(2),body .preview-bar i:nth-child(3){background:#3a404c}
+body .team{background:#0a0c10}
+body .btn.pri,body .step.feat .badge{background:#4f5bc4;color:#fff}
+body .btn.pri:hover{background:#5e6ad2}
+body .dpanel .bar-row:hover,body .bar-row.hot{background:var(--blue-soft)}
